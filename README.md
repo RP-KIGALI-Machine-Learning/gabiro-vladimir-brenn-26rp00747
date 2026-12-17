@@ -1,5 +1,8 @@
 # Practical CAT: Unsupervised Learning
 
+**Student:** GABIRO Vladimir Brenn  
+**Registration Number:** 26RP00747
+
 ## Question 1 - Isoko Supermarket customer segmentation
 
 ### Data preparation
@@ -114,6 +117,11 @@ Genuine execution screenshots captured directly from the Jupyter notebooks are o
 ```text
 CAT/
 ├── README.md                                 # Main practical report (this document)
+├── server.py                                 # Flask web app for Render deployment
+├── isoko_model.joblib                        # Saved Question 1 StandardScaler + K-Means model
+├── requirements.txt                          # Python dependencies for Render
+├── templates/                                # HTML pages (Question 1, Question 2, Predictor)
+├── customer_segment_predictor.html           # Standalone HTML/JS customer cluster lookup page
 ├── Q1_Isoko_Customer_Segmentation.ipynb      # Question 1 analysis notebook
 ├── Q2_Rwanda_Energy_Segmentation.ipynb       # Question 2 simulation & analysis notebook
 ├── isoko_customers.csv                       # Question 1 source dataset
@@ -129,7 +137,27 @@ CAT/
     └── Q2/                                   # Q21.jpg – Q28.jpg
 ```
 
+- [Flask deployment server (`server.py`)](./server.py)
+- [Saved Question 1 model (`isoko_model.joblib`)](./isoko_model.joblib)
+- [Deployment dependencies (`requirements.txt`)](./requirements.txt)
+- [HTML templates (`templates/`)](./templates)
+- [Interactive customer segment predictor (`customer_segment_predictor.html`)](./customer_segment_predictor.html)
 - [Question 1 notebook (`Q1_Isoko_Customer_Segmentation.ipynb`)](./Q1_Isoko_Customer_Segmentation.ipynb)
 - [Question 2 notebook (`Q2_Rwanda_Energy_Segmentation.ipynb`)](./Q2_Rwanda_Energy_Segmentation.ipynb)
 - [Question 1 dataset (`isoko_customers.csv`)](./isoko_customers.csv)
 - [Question 2 simulated dataset (`q2_rwanda_energy_sites_simulated.csv`)](./q2_rwanda_energy_sites_simulated.csv)
+
+## Deploying on Render
+
+Run locally:
+```bash
+pip install -r requirements.txt
+python server.py
+```
+
+Deploy on Render (`render.com`):
+1. Push this folder to a GitHub repository.
+2. On Render, click **New +** → **Web Service** and connect your GitHub repository.
+3. Set **Build Command** to `pip install -r requirements.txt`.
+4. Set **Start Command** to `gunicorn server:app`.
+5. Click **Create Web Service**.

@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% block title %}Test Customer Model - Isoko Cluster Lookup{% endblock %}
+
+{% block head %}
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 24px;
+    align-items: start;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    background: #fafafa;
+  }
+
+  .panel h2 {
+    font-size: 16px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cluster-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid #1b4f72;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+
+  .cluster-item.c0 { border-left-color: #059669; }
+  .cluster-item.c1 { border-left-color: #4f46e5; }
+  .cluster-item.c2 { border-left-color: #d97706; }
+
+  .cluster-item:last-child { margin-bottom: 0; }
+  .cluster-item h3 { font-size: 14px; margin: 0 0 4px; color: #111827; }
+  .cluster-item p { margin: 0 0 6px; color: #4b5563; font-size: 12.5px; }
+  .cluster-item ul { margin: 0; padding-left: 18px; color: #374151; font-size: 12.5px; }
+  .cluster-item li { margin-bottom: 2px; }
+
+  form {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    background: #fafafa;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 18px;
+  }
+
+  @media (max-width: 600px) {
+    .fields { grid-template-columns: 1fr; }
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #374151;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+  }
+
+  input[type="number"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .buttons {
+    margin-top: 18px;
+    display: flex;
+    gap: 10px;
+  }
+
+  button {
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+  }
+
+  button:hover { background: var(--accent-dark); }
+
+  button.secondary {
+    background: #fff;
+    color: #374151;
+    border-color: #cbd5e1;
+  }
+
+  button.secondary:hover { background: #f1f5f9; }
+
+  #result {
+    margin-top: 20px;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 20px;
+    background: #fff;
+    display: none;
+  }
+
+  #result h2 { margin: 0 0 6px; font-size: 18px; border: none; padding: 0; }
+  .small-heading { font-size: 13px; font-weight: 600; color: #374151; margin: 16px 0 4px; }
+  tr.assigned-row { background: #eef5fa !important; font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>Isoko Supermarket - Customer Cluster Lookup</h1>
+<p>Enter a customer's details below. The prediction runs live against the saved scikit-learn model (<code>isoko_model.joblib</code>).</p>
+
+<div class="layout">
+  <aside class="panel">
+    <h2>Clusters &amp; Typical Requirements</h2>
+
+    <div class="cluster-item c0">
+      <h3>Cluster 0: High-value, larger-basket (149)</h3>
+      <p>Higher income and larger spend per trip, usually living further from the store.</p>
+      <ul>
+        <li>Income: 243,000 - 1,357,000 RWF (avg 610,866)</li>
+        <li>Avg basket: 7,700 - 72,900 RWF (avg 33,076)</li>
+        <li>Age: 25 - 57 yrs (avg 41.2)</li>
+        <li>Visits/month: 1 - 11 (avg 5.5)</li>
+        <li>MoMo share: 33% - 88% (avg 61.0%)</li>
+        <li>Distance: 1.0 - 9.8 km (avg 4.9)</li>
+        <li>Membership: 6 - 65 mos (avg 31.8)</li>
+      </ul>
+    </div>
+
+    <div class="cluster-item c1">
+      <h3>Cluster 1: Young, mobile-first starters (91)</h3>
+      <p>Younger shoppers, newer members, smaller baskets, and high Mobile Money use.</p>
+      <ul>
+        <li>Income: 56,000 - 302,000 RWF (avg 120,050)</li>
+        <li>Avg basket: 1,400 - 7,000 RWF (avg 4,613)</li>
+        <li>Age: 19 - 39 yrs (avg 23.5)</li>
+        <li>Visits/month: 1 - 7 (avg 4.0)</li>
+        <li>MoMo share: 50% - 99% (avg 79.3%)</li>
+        <li>Distance: 0.2 - 4.1 km (avg 2.0)</li>
+        <li>Membership: 1 - 24 mos (avg 9.5)</li>
+      </ul>
+    </div>
+
+    <div class="cluster-item c2">
+      <h3>Cluster 2: Loyal, frequent small-basket (60)</h3>
+      <p>Older, long-term members living nearby who visit often with low MoMo usage.</p>
+      <ul>
+        <li>Income: 108,000 - 370,000 RWF (avg 225,675)</li>
+        <li>Avg basket: 1,900 - 9,200 RWF (avg 6,177)</li>
+        <li>Age: 38 - 66 yrs (avg 50.5)</li>
+        <li>Visits/month: 11 - 20 (avg 15.8)</li>
+        <li>MoMo share: 8% - 41% (avg 22.8%)</li>
+        <li>Distance: 0.2 - 1.9 km (avg 1.0)</li>
+        <li>Membership: 35 - 72 mos (avg 51.6)</li>
+      </ul>
+    </div>
+  </aside>
+
+  <main>
+    <form id="customer-form">
+      <div class="fields">
+        <div>
+          <label for="age">Age (years)</label>
+          <input id="age" type="number" min="15" max="100" step="any" value="39" required>
+        </div>
+        <div>
+          <label for="income">Monthly Income (RWF)</label>
+          <input id="income" type="number" min="0" step="any" value="285500" required>
+        </div>
+        <div>
+          <label for="visits">Visits per Month</label>
+          <input id="visits" type="number" min="0" max="60" step="any" value="6" required>
+        </div>
+        <div>
+          <label for="basket">Average Basket (RWF)</label>
+          <input id="basket" type="number" min="0" step="any" value="8600" required>
+        </div>
+        <div>
+          <label for="momo">MoMo Payment (%)</label>
+          <input id="momo" type="number" min="0" max="100" step="any" value="63" required>
+        </div>
+        <div>
+          <label for="distance">Distance to Store (km)</label>
+          <input id="distance" type="number" min="0" step="any" value="2.7" required>
+        </div>
+        <div>
+          <label for="membership">Membership (months)</label>
+          <input id="membership" type="number" min="0" step="any" value="29" required>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button type="submit">Check Cluster</button>
+        <button type="button" class="secondary" id="clear-btn">Reset</button>
+      </div>
+    </form>
+
+    <div id="result">
+      <h2 id="cluster-title"></h2>
+      <p id="cluster-action"></p>
+
+      <div class="small-heading">Distance to each cluster center (standardized space)</div>
+      <table>
+        <thead>
+          <tr><th>Cluster</th><th>Segment</th><th class="num">Distance</th></tr>
+        </thead>
+        <tbody id="dist-table"></tbody>
+      </table>
+
+      <div class="small-heading">Comparison with assigned cluster average</div>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th class="num">Input</th><th class="num">Cluster Average</th></tr>
+        </thead>
+        <tbody id="compare-table"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+  const SEGMENT_NAMES = [
+    "High-value, larger-basket customers",
+    "Young, mobile-first starters",
+    "Loyal, frequent small-basket shoppers"
+  ];
+
+  const CLUSTER_COLORS = ["#059669", "#4f46e5", "#d97706"];
+
+  const FEATURES = [
+    { key: "Age", id: "age", label: "Age (years)" },
+    { key: "MonthlyIncome_RWF", id: "income", label: "Monthly Income (RWF)" },
+    { key: "VisitsPerMonth", id: "visits", label: "Visits / Month" },
+    { key: "AvgBasket_RWF", id: "basket", label: "Avg Basket (RWF)" },
+    { key: "MoMoPayment_Percent", id: "momo", label: "MoMo Payment (%)" },
+    { key: "Distance_km", id: "distance", label: "Distance (km)" },
+    { key: "Membership_Months", id: "membership", label: "Membership (months)" }
+  ];
+
+  document.getElementById("customer-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const payload = {};
+    FEATURES.forEach(f => {
+      payload[f.key] = Number(document.getElementById(f.id).value);
+    });
+
+    const resp = await fetch("/api/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+
+    const resultBox = document.getElementById("result");
+    resultBox.style.borderTopColor = CLUSTER_COLORS[data.cluster];
+    document.getElementById("cluster-title").textContent = "Cluster " + data.cluster + ": " + data.name;
+    document.getElementById("cluster-action").textContent = "Suggested action: " + data.action;
+
+    document.getElementById("dist-table").innerHTML = data.distances.map((d, idx) =>
+      "<tr class='" + (idx === data.cluster ? "assigned-row" : "") + "'><td>Cluster " + idx + (idx === data.cluster ? " (assigned)" : "") + "</td><td>" + SEGMENT_NAMES[idx] + "</td><td class='num'>" + d.toFixed(3) + "</td></tr>"
+    ).join("");
+
+    document.getElementById("compare-table").innerHTML = FEATURES.map(f =>
+      "<tr><td>" + f.label + "</td><td class='num'>" + payload[f.key].toLocaleString() + "</td><td class='num'>" + Number(data.means[f.key]).toLocaleString() + "</td></tr>"
+    ).join("");
+
+    resultBox.style.display = "block";
+  });
+
+  document.getElementById("clear-btn").addEventListener("click", function () {
+    document.getElementById("customer-form").reset();
+    document.getElementById("result").style.display = "none";
+  });
+</script>
+{% endblock %}

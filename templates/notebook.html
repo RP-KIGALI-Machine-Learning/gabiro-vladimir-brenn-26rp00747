@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block head %}
+<style>
+  .nb-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--accent-soft);
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 20px;
+    font-size: 13.5px;
+  }
+
+  .nb-banner a {
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  .nb-banner a:hover { background: var(--accent-dark); }
+
+  .nb-cell { margin-bottom: 20px; }
+
+  .nb-code-wrap {
+    display: grid;
+    grid-template-columns: 68px 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+
+  .nb-prompt {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    color: #64748b;
+    padding-top: 10px;
+    text-align: right;
+    user-select: none;
+  }
+
+  .nb-code {
+    margin: 0;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #94a3b8;
+    border-radius: 6px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre;
+    color: #0f172a;
+  }
+
+  .nb-code code {
+    background: transparent;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  .nb-outputs {
+    margin-top: 8px;
+    margin-left: 78px;
+  }
+
+  .nb-stdout {
+    margin: 6px 0;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid #f1f5f9;
+    border-left: 3px solid #cbd5e1;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    color: #334155;
+  }
+
+  .nb-html {
+    margin: 8px 0;
+    overflow-x: auto;
+  }
+
+  .nb-html table.dataframe {
+    width: auto;
+    min-width: 420px;
+  }
+
+  .nb-img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 10px 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #fff;
+    padding: 4px;
+  }
+
+  @media (max-width: 640px) {
+    .nb-code-wrap { grid-template-columns: 1fr; }
+    .nb-prompt { text-align: left; padding-top: 0; }
+    .nb-outputs { margin-left: 0; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  {% if active == 'q1' %}
+    <div class="nb-banner">
+      <span><strong>Interactive Model:</strong> Test the trained Question 1 K-Means model with new customer values.</span>
+      <a href="/predict">Open Customer Cluster Lookup &rarr;</a>
+    </div>
+  {% endif %}
+
+  {% for cell in cells %}
+    {% if cell.type == "markdown" %}
+      <div class="nb-cell nb-markdown">
+        {{ cell.html | safe }}
+      </div>
+    {% elif cell.type == "code" %}
+      <div class="nb-cell">
+        <div class="nb-code-wrap">
+          <div class="nb-prompt">In [{{ cell.exec }}]:</div>
+          <pre class="nb-code"><code>{{ cell.source }}</code></pre>
+        </div>
+        {% if cell.outputs %}
+          <div class="nb-outputs">
+            {% for out in cell.outputs %}
+              {% if out.kind == "text" %}
+                <pre class="nb-stdout">{{ out.content }}</pre>
+              {% elif out.kind == "html" %}
+                <div class="nb-html">{{ out.content | safe }}</div>
+              {% elif out.kind == "image" %}
+                <img class="nb-img" src="data:image/png;base64,{{ out.content }}" alt="Notebook output plot">
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endfor %}
+{% endblock %}

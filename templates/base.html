@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Practical CAT: Unsupervised Learning{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #1b4f72;
+      --accent-dark: #153e5a;
+      --accent-soft: #eef5fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: #1b4f72;
+      color: #fff;
+      border-bottom: 3px solid #123750;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .student-meta {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.82);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    nav a:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    nav a.active {
+      background: #fff;
+      color: #1b4f72;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 24px auto 56px;
+      padding: 0 20px;
+    }
+
+    .content-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 28px 30px;
+    }
+
+    @media (max-width: 640px) {
+      .content-box { padding: 18px 16px; }
+    }
+
+    h1 { font-size: 24px; margin: 0 0 8px; color: #111827; }
+    h2 { font-size: 19px; margin: 26px 0 10px; color: #111827; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 16px; margin: 20px 0 8px; color: #1f2937; }
+    p { margin: 8px 0; font-size: 14.5px; }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin: 10px 0 16px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fcfcfd;
+    }
+
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        Practical CAT: Unsupervised Learning
+        <div class="student-meta">GABIRO Vladimir Brenn &middot; Reg No: 26RP00747</div>
+      </div>
+      <nav>
+        <a href="/q1" class="{{ 'active' if active == 'q1' else '' }}">Question 1: Isoko Customers</a>
+        <a href="/q2" class="{{ 'active' if active == 'q2' else '' }}">Question 2: Rwanda Energy</a>
+        <a href="/predict" class="{{ 'active' if active == 'predict' else '' }}">Test Customer Model</a>
+      </nav>
+    </div>
+  </header>
+  <div class="page">
+    <div class="content-box">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</body>
+</html>

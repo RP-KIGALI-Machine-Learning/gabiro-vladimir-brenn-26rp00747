@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Isoko Customer Cluster Lookup</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      max-width: 1140px;
+      margin: 28px auto;
+      padding: 0 16px;
+      color: #222;
+      background: #fff;
+      line-height: 1.45;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: #555;
+      font-size: 14px;
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      border: 1px solid #d0d7de;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .panel h2 {
+      font-size: 16px;
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .cluster-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+    }
+
+    .cluster-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .cluster-item h3 {
+      font-size: 14px;
+      margin: 0 0 4px;
+    }
+
+    .cluster-item p {
+      margin: 0 0 6px;
+      color: #444;
+    }
+
+    .cluster-item ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #333;
+    }
+
+    .cluster-item li {
+      margin-bottom: 2px;
+    }
+
+    form {
+      border: 1px solid #d0d7de;
+      padding: 18px;
+      background: #fafafa;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 18px;
+    }
+
+    @media (max-width: 600px) {
+      .fields { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 8px;
+      border: 1px solid #bbb;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .buttons {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid #1b4f72;
+      background: #1b4f72;
+      color: #fff;
+    }
+
+    button.secondary {
+      background: #fff;
+      color: #333;
+      border-color: #bbb;
+    }
+
+    #result {
+      margin-top: 20px;
+      border: 1px solid #d0d7de;
+      padding: 18px;
+      display: none;
+    }
+
+    #result h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    #result p {
+      margin: 4px 0 14px;
+      font-size: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      text-align: left;
+    }
+
+    th {
+      background: #f2f2f2;
+    }
+
+    td.num, th.num {
+      text-align: right;
+    }
+
+    .small-heading {
+      font-size: 13px;
+      font-weight: bold;
+      margin: 14px 0 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Isoko Supermarket - Customer Cluster Lookup</h1>
+  <p class="subtitle">Check which K-Means cluster (0, 1, or 2) a customer belongs to based on the 7 numeric features.</p>
+
+  <div class="layout">
+    <aside class="panel">
+      <h2>Clusters &amp; Typical Requirements</h2>
+
+      <div class="cluster-item">
+        <h3>Cluster 0: High-value, larger-basket (149)</h3>
+        <p>Higher income and larger spend per trip, usually living further from the store.</p>
+        <ul>
+          <li>Income: 243,000 – 1,357,000 RWF (avg 610,866)</li>
+          <li>Avg basket: 7,700 – 72,900 RWF (avg 33,076)</li>
+          <li>Age: 25 – 57 yrs (avg 41.2)</li>
+          <li>Visits/month: 1 – 11 (avg 5.5)</li>
+          <li>MoMo share: 33% – 88% (avg 61.0%)</li>
+          <li>Distance: 1.0 – 9.8 km (avg 4.9)</li>
+          <li>Membership: 6 – 65 mos (avg 31.8)</li>
+        </ul>
+      </div>
+
+      <div class="cluster-item">
+        <h3>Cluster 1: Young, mobile-first starters (91)</h3>
+        <p>Younger shoppers, newer members, smaller baskets, and high Mobile Money use.</p>
+        <ul>
+          <li>Income: 56,000 – 302,000 RWF (avg 120,050)</li>
+          <li>Avg basket: 1,400 – 7,000 RWF (avg 4,613)</li>
+          <li>Age: 19 – 39 yrs (avg 23.5)</li>
+          <li>Visits/month: 1 – 7 (avg 4.0)</li>
+          <li>MoMo share: 50% – 99% (avg 79.3%)</li>
+          <li>Distance: 0.2 – 4.1 km (avg 2.0)</li>
+          <li>Membership: 1 – 24 mos (avg 9.5)</li>
+        </ul>
+      </div>
+
+      <div class="cluster-item">
+        <h3>Cluster 2: Loyal, frequent small-basket (60)</h3>
+        <p>Older, long-term members living nearby who visit often with low MoMo usage.</p>
+        <ul>
+          <li>Income: 108,000 – 370,000 RWF (avg 225,675)</li>
+          <li>Avg basket: 1,900 – 9,200 RWF (avg 6,177)</li>
+          <li>Age: 38 – 66 yrs (avg 50.5)</li>
+          <li>Visits/month: 11 – 20 (avg 15.8)</li>
+          <li>MoMo share: 8% – 41% (avg 22.8%)</li>
+          <li>Distance: 0.2 – 1.9 km (avg 1.0)</li>
+          <li>Membership: 35 – 72 mos (avg 51.6)</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main>
+      <form id="customer-form">
+        <div class="fields">
+          <div>
+            <label for="age">Age (years)</label>
+            <input id="age" type="number" min="15" max="100" step="any" value="39" required>
+          </div>
+          <div>
+            <label for="income">Monthly Income (RWF)</label>
+            <input id="income" type="number" min="0" step="any" value="285500" required>
+          </div>
+          <div>
+            <label for="visits">Visits per Month</label>
+            <input id="visits" type="number" min="0" max="60" step="any" value="6" required>
+          </div>
+          <div>
+            <label for="basket">Average Basket (RWF)</label>
+            <input id="basket" type="number" min="0" step="any" value="8600" required>
+          </div>
+          <div>
+            <label for="momo">MoMo Payment (%)</label>
+            <input id="momo" type="number" min="0" max="100" step="any" value="63" required>
+          </div>
+          <div>
+            <label for="distance">Distance to Store (km)</label>
+            <input id="distance" type="number" min="0" step="any" value="2.7" required>
+          </div>
+          <div>
+            <label for="membership">Membership (months)</label>
+            <input id="membership" type="number" min="0" step="any" value="29" required>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button type="submit">Check Cluster</button>
+          <button type="button" class="secondary" id="clear-btn">Reset</button>
+        </div>
+      </form>
+
+      <div id="result">
+        <h2 id="cluster-title"></h2>
+        <p id="cluster-action"></p>
+
+        <div class="small-heading">Distance to each cluster center (standardized space)</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Cluster</th>
+              <th>Segment</th>
+              <th class="num">Distance</th>
+            </tr>
+          </thead>
+          <tbody id="dist-table"></tbody>
+        </table>
+
+        <div class="small-heading">Comparison with assigned cluster average</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th class="num">Input</th>
+              <th class="num">Cluster Average</th>
+            </tr>
+          </thead>
+          <tbody id="compare-table"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SCALER_MEAN = [
+      37.71333333333333,
+      12.55201314764806,
+      7.12,
+      9.374278861299025,
+      58.873333333333335,
+      3.2343333333333337,
+      29.033333333333335
+    ];
+
+    const SCALER_SCALE = [
+      11.48032326296704,
+      0.7886447102208951,
+      4.663932532387948,
+      0.985008352218693,
+      22.031431082786145,
+      2.2094315759690066,
+      17.364875147518017
+    ];
+
+    const CENTROIDS = [
+      [0.30382497675805004, 0.8258097596520577, -0.3423098546189034, 0.8873883454900323, 0.09531024204430501, 0.7408274707697678, 0.16195361191302596],
+      [-1.2337529579478226, -1.1403976428134053, -0.661894859240684, -0.9925591091662215, 0.9250154401153267, -0.547226092542985, -1.1239268725545308],
+      [1.1166932939383734, -0.32115781153560724, 1.8539433421519809, -0.6982997423981534, -1.6396271852516044, -1.009761978721398, 1.3024376204570232]
+    ];
+
+    const CLUSTERS = [
+      {
+        name: "High-value, larger-basket customers",
+        action: "Test premium bundles, spend-threshold rewards, and retention offers.",
+        means: [41.2, 610866, 5.5, 33076, 61.0, 4.9, 31.8]
+      },
+      {
+        name: "Young, mobile-first starters",
+        action: "Test affordable starter bundles, welcome rewards, and MoMo-linked offers.",
+        means: [23.5, 120050, 4.0, 4613, 79.3, 2.0, 9.5]
+      },
+      {
+        name: "Loyal, frequent small-basket shoppers",
+        action: "Test visit-based rewards, complementary add-ons, and optional MoMo onboarding.",
+        means: [50.5, 225675, 15.8, 6177, 22.8, 1.0, 51.6]
+      }
+    ];
+
+    const LABELS = [
+      "Age (years)",
+      "Monthly Income (RWF)",
+      "Visits / Month",
+      "Avg Basket (RWF)",
+      "MoMo Payment (%)",
+      "Distance (km)",
+      "Membership (months)"
+    ];
+
+    function getValues() {
+      return [
+        Number(document.getElementById("age").value),
+        Number(document.getElementById("income").value),
+        Number(document.getElementById("visits").value),
+        Number(document.getElementById("basket").value),
+        Number(document.getElementById("momo").value),
+        Number(document.getElementById("distance").value),
+        Number(document.getElementById("membership").value)
+      ];
+    }
+
+    function assignCluster(values) {
+      const x = values.slice();
+      x[1] = Math.log1p(x[1]);
+      x[3] = Math.log1p(x[3]);
+
+      for (let i = 0; i < x.length; i++) {
+        x[i] = (x[i] - SCALER_MEAN[i]) / SCALER_SCALE[i];
+      }
+
+      const distances = CENTROIDS.map(center => {
+        let sum = 0;
+        for (let i = 0; i < x.length; i++) {
+          const diff = x[i] - center[i];
+          sum += diff * diff;
+        }
+        return Math.sqrt(sum);
+      });
+
+      let best = 0;
+      for (let i = 1; i < distances.length; i++) {
+        if (distances[i] < distances[best]) best = i;
+      }
+      return { best, distances };
+    }
+
+    document.getElementById("customer-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const values = getValues();
+      const { best, distances } = assignCluster(values);
+      const info = CLUSTERS[best];
+
+      document.getElementById("cluster-title").textContent = "Cluster " + best + ": " + info.name;
+      document.getElementById("cluster-action").textContent = "Suggested action: " + info.action;
+
+      const distRows = CLUSTERS.map((c, idx) =>
+        "<tr><td>Cluster " + idx + (idx === best ? " (assigned)" : "") + "</td><td>" + c.name + "</td><td class='num'>" + distances[idx].toFixed(3) + "</td></tr>"
+      ).join("");
+      document.getElementById("dist-table").innerHTML = distRows;
+
+      const compareRows = LABELS.map((label, i) =>
+        "<tr><td>" + label + "</td><td class='num'>" + values[i].toLocaleString() + "</td><td class='num'>" + info.means[i].toLocaleString() + "</td></tr>"
+      ).join("");
+      document.getElementById("compare-table").innerHTML = compareRows;
+
+      document.getElementById("result").style.display = "block";
+    });
+
+    document.getElementById("clear-btn").addEventListener("click", function () {
+      document.getElementById("customer-form").reset();
+      document.getElementById("result").style.display = "none";
+    });
+  </script>
+</body>
+</html>
